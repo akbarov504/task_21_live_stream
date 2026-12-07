@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, time, asyncio, threading
+import os, json, time, asyncio, threading
 import urllib3
 urllib3.disable_warnings()
 
@@ -20,6 +20,16 @@ from stomp_sockjs import SockJSTompClient, build_sockjs_ws_url
 from webrtc_task import WebRTCManager
 
 BASE_DIR = Path(__file__).resolve().parent
+
+SESSION_FILE = os.environ.get(
+    "WS_SESSION_FILE", "/home/firefly/Documents/soft_projects/task_17_agent/session_id.txt")
+
+def read_shared_session_id() -> str | None:
+    try:
+        with open(SESSION_FILE) as f:
+            return f.read().strip() or None
+    except OSError:
+        return None
 
 class LiveStreamApp:
     def __init__(self, token: str, serial_number: str, truck_id: int, ws_url: str, ws_session_id: str):
@@ -137,7 +147,10 @@ def main():
     truck_id = int(info.get("truckId", 0))
 
     while True:
-        ws_url, ws_session_id = build_sockjs_ws_url(WS_BASE)
+        # Session ID: task_16_agent yozgan fayldan olinadi (har reconnectda qayta o'qiladi).
+        # Fayl bo'lmasa serialNumber ishlatiladi.
+        ws_session_id_shared = read_shared_session_id() or serial_number
+        ws_url, ws_session_id = build_sockjs_ws_url(WS_BASE, session_id=ws_session_id_shared)
         print(f"\n[WS SETUP] URL: {ws_url}")
         print(f"[WS SETUP] Session: {ws_session_id}")
         print(f"[WS SETUP] Serial Number: {serial_number}")

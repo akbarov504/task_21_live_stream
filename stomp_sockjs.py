@@ -10,9 +10,9 @@ def gen_session_id(n: int = 8) -> str:
     alphabet = string.ascii_lowercase + string.digits
     return "".join(random.choice(alphabet) for _ in range(n))
 
-def build_sockjs_ws_url(ws_base: str) -> tuple[str, str]:
+def build_sockjs_ws_url(ws_base: str, session_id: str | None = None) -> tuple[str, str]:
     server_id = gen_server_id()
-    session_id = gen_session_id(8)
+    session_id = session_id or gen_session_id(8)
     url = f"{ws_base}/{server_id}/{session_id}/websocket"
     return url, session_id
 
